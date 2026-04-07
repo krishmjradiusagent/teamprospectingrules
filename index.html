@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MEL Prospecting — Team Lead Flow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #121212; --card: #1A1A1A; --card2: #161616;
+      --sec-bg: #2D2D2D; --divider: #404040;
+      --primary: #5A5FF2; --primary-10: rgba(90,95,242,0.1); --primary-20: rgba(90,95,242,0.2);
+      --text-p: #E0E0E0; --text-s: #BBBBBB; --text-t: #909090; --text-d: #707070;
+      --error: #F05152; --green: #0C9F6E; --green-10: rgba(12,159,110,0.12);
+      --yellow: #F79009; --indigo: #818CF8; --blue: #38BEF8; --lime: #34D399; --orange: #FB923C;
+      --sheet-bg: #1E1E1E; --teal: #17a2b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #080808;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh; padding: 20px;
+    }
+
+    /* ── PHONE SHELL ── */
+    .phone {
+      width: 390px; height: 844px;
+      background: var(--bg); border-radius: 44px; overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 0 1px #2a2a2a, 0 0 0 10px #111, 0 40px 100px rgba(0,0,0,0.9);
+    }
+
+    /* ── SCREEN SYSTEM ── */
+    .screen {
+      position: absolute; inset: 0;
+      background: var(--bg); display: none; flex-direction: column; overflow: hidden;
+    }
+    .screen.active { display: flex; }
+
+    /* ── STATUS BAR ── */
+    .status-bar {
+      height: 54px; display: flex; align-items: center;
+      justify-content: space-between; padding: 0 24px; flex-shrink: 0;
+    }
+    .status-bar .time { font-size: 17px; font-weight: 600; color: var(--text-p); }
+    .status-bar .icons { display: flex; gap: 5px; align-items: center; }
+    .status-bar .icons i { font-size: 11px; color: var(--text-p); font-style: normal; }
+
+    /* ── NAV HEADER ── */
+    .nav-header {
+      height: 56px; display: flex; align-items: center; gap: 10px;
+      padding: 0 16px; border-bottom: 1px solid var(--divider); flex-shrink: 0;
+    }
+    .nav-back {
+      width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text-p); font-size: 22px; font-weight: 400; margin-left: -4px;
+      user-select: none;
+    }
+    .nav-title { font-size: 16px; font-weight: 600; color: var(--text-p); letter-spacing: 0.5px; flex: 1; }
+
+    /* ── SCROLL AREA ── */
+    .scroll { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .scroll::-webkit-scrollbar { display: none; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card); border-radius: 12px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .card.accent { border: 1px solid rgba(90,95,242,0.35); }
+
+    /* ── FIELD LABEL ── */
+    .label { font-size: 14px; font-weight: 400; color: var(--text-p); letter-spacing: 0.5px; display: flex; gap: 3px; }
+    .label .req { color: var(--error); }
+    .label-row { display: flex; justify-content: space-between; align-items: center; }
+    .label-action { font-size: 12px; font-weight: 600; color: var(--primary); letter-spacing: 0.4px; cursor: pointer; }
+
+    /* ── SEGMENTED CONTROL ── */
+    .seg {
+      background: var(--sec-bg); border-radius: 27px;
+      padding: 3px; display: flex; gap: 2px;
+    }
+    .seg-btn {
+      flex: 1; text-align: center; padding: 7px 8px; border-radius: 24px;
+      font-size: 12px; font-weight: 600; color: var(--text-t);
+      cursor: pointer; letter-spacing: 0.4px; transition: all 0.2s; user-select: none;
+    }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+
+    /* ── ASSIGN STATES ── */
+    .assign-state { display: none; flex-direction: column; gap: 10px; }
+    .assign-state.show { display: flex; }
+    .hint { font-size: 11px; line-height: 1.55; letter-spacing: 0.3px; }
+    .hint.purple { color: var(--primary); opacity: 0.85; }
+    .hint.muted { color: var(--text-t); }
+
+    /* ── ONLY ME CARD ── */
+    .me-card {
+      background: var(--sec-bg); border-radius: 10px;
+      padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+      border: 1px solid rgba(90,95,242,0.2);
+    }
+    .me-av {
+      width: 38px; height: 38px; border-radius: 19px; flex-shrink: 0;
+      background: var(--primary-20); border: 2px solid rgba(90,95,242,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--primary);
+    }
+    .me-info { flex: 1; }
+    .me-name { font-size: 13px; font-weight: 600; color: var(--text-p); letter-spacing: 0.4px; }
+    .me-role { font-size: 11px; color: var(--text-t); letter-spacing: 0.3px; margin-top: 2px; }
+    .me-badge {
+      font-size: 10px; font-weight: 600; color: var(--primary);
+      background: var(--primary-10); padding: 3px 9px; border-radius: 20px;
+      letter-spacing: 0.3px; white-space: nowrap;
+    }
+
+    /* ── ALL AGENTS FACEPILE ── */
+    .facepile-row { display: flex; align-items: center; gap: 8px; }
+    .facepile { display: flex; }
+    .fp-av {
+      width: 28px; height: 28px; border-radius: 14px; flex-shrink: 0;
+      background: var(--primary-20); border: 2px solid var(--card);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700; color: var(--primary); margin-left: -6px;
+    }
+    .fp-av:first-child { margin-left: 0; }
+    .fp-av.more { background: var(--sec-bg); color: var(--text-t); font-size: 9px; }
+    .facepile-label { font-size: 12px; font-weight: 600; color: var(--text-p); letter-spacing: 0.3px; }
+    .facepile-sub { font-size: 11px; color: var(--text-t); letter-spacing: 0.3px; margin-top: 2px; }
+    .all-summary {
+      background: var(--sec-bg); border-radius: 10px; padding: 12px 14px;
+      border: 1px solid rgba(90,95,242,0.15);
+    }
+
+    /* ── SELECT AGENTS TRIGGER ROW ── */
+    .agent-trigger {
+      background: var(--sec-bg); border: 1px solid var(--divider); border-radius: 8px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 10px;
+      cursor: pointer; transition: border-color 0.2s; user-select: none; min-height: 44px;
+    }
+    .agent-trigger:hover { border-color: rgba(90,95,242,0.4); }
+    .agent-trigger.has-selection { border-color: rgba(90,95,242,0.35); }
+    .trigger-pills { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+    .trigger-placeholder { font-size: 12px; font-weight: 600; color: var(--text-t); letter-spacing: 0.4px; flex: 1; }
+    .trigger-chev { color: var(--text-t); font-size: 14px; flex-shrink: 0; transition: transform 0.2s; }
+    .trigger-pill {
+      display: flex; align-items: center; gap: 4px;
+      background: var(--primary-20); border-radius: 16px; padding: 3px 8px 3px 4px;
+      font-size: 11px; font-weight: 600; color: var(--primary); letter-spacing: 0.3px;
+    }
+    .trigger-pill .tp-av {
+      width: 16px; height: 16px; border-radius: 8px; background: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7px; font-weight: 700; color: #fff;
+    }
+    .trigger-more {
+      font-size: 11px; font-weight: 600; color: var(--text-t); letter-spacing: 0.3px;
+      padding: 3px 6px; background: var(--sec-bg); border-radius: 16px;
+      border: 1px solid var(--divider);
+    }
+
+    /* ── AGENT PICKER BOTTOM SHEET ── */
+    .agent-picker-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.6);
+      display: none; align-items: flex-end; z-index: 200;
+    }
+    .agent-picker-overlay.show { display: flex; }
+    .agent-picker-sheet {
+      width: 100%; background: var(--sheet-bg); border-radius: 20px 20px 0 0;
+      display: flex; flex-direction: column; max-height: 75%;
+      animation: slideUp 0.25s cubic-bezier(0.32,0.72,0,1);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .picker-header {
+      padding: 12px 16px 14px; border-bottom: 1px solid var(--divider); flex-shrink: 0;
+    }
+    .picker-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--divider); margin: 0 auto 14px; }
+    .picker-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .picker-title { font-size: 15px; font-weight: 600; color: var(--text-p); letter-spacing: 0.4px; }
+    .picker-done {
+      font-size: 13px; font-weight: 600; color: var(--primary); letter-spacing: 0.4px; cursor: pointer; padding: 4px 0;
+    }
+    .picker-search {
+      background: var(--sec-bg); border: 1px solid var(--divider); border-radius: 8px;
+      padding: 9px 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .picker-search input {
+      background: none; border: none; outline: none;
+      font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 400;
+      color: var(--text-p); flex: 1; letter-spacing: 0.3px;
+    }
+    .picker-search input::placeholder { color: var(--text-t); }
+    .picker-sel-summary {
+      padding: 8px 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+      flex-shrink: 0; border-bottom: 1px solid var(--divider);
+    }
+    .picker-sel-summary.has { color: var(--primary); }
+    .picker-sel-summary.none { color: var(--text-t); }
+    .picker-list { overflow-y: auto; flex: 1; padding: 8px 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+    .picker-list::-webkit-scrollbar { width: 3px; }
+    .picker-list::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 2px; }
+
+    /* ── AGENT LIST ITEMS (shared by picker) ── */
+    .agent-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; background: var(--sec-bg); border-radius: 10px;
+      cursor: pointer; transition: all 0.15s; user-select: none;
+      border: 1px solid transparent;
+    }
+    .agent-item:hover { background: #363636; }
+    .agent-item.selected { background: var(--primary-10); border-color: rgba(90,95,242,0.3); }
+    .agent-avatar {
+      width: 36px; height: 36px; border-radius: 18px;
+      background: var(--primary-20); border: 1.5px solid rgba(90,95,242,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--primary); flex-shrink: 0;
+      transition: border-color 0.15s;
+    }
+    .agent-item.selected .agent-avatar { border-color: rgba(90,95,242,0.8); }
+    .agent-info { flex: 1; }
+    .agent-name { font-size: 13px; font-weight: 600; color: var(--text-p); letter-spacing: 0.4px; }
+    .agent-sub { font-size: 11px; color: var(--text-t); letter-spacing: 0.3px; margin-top: 2px; }
+    .check-circle {
+      width: 22px; height: 22px; border-radius: 11px;
+      border: 2px solid var(--divider); display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; flex-shrink: 0;
+    }
+    .agent-item.selected .check-circle { background: var(--primary); border-color: var(--primary); }
+    .agent-item.selected .check-circle::after { content: '✓'; font-size: 11px; color: #fff; font-weight: 700; }
+
+    /* ── SEARCH ICON (shared) ── */
+    .search-icon { color: var(--text-t); font-size: 13px; }
+
+    /* ── DROPDOWN FIELD ── */
+    .dropdown {
+      background: var(--sec-bg); border: 1px solid var(--divider); border-radius: 5px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .dropdown span { font-size: 12px; font-weight: 600; color: var(--text-s); letter-spacing: 0.5px; }
+    .dropdown .chev { color: var(--text-t); font-size: 16px; font-weight: 300; }
+
+    /* ── CHIPS ── */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--sec-bg); border: 1px solid var(--divider); border-radius: 30px;
+      padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--text-s);
+      letter-spacing: 0.4px; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+    .chip .plus { color: var(--text-t); }
+
+    /* ── SEND GRID ── */
+    .send-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .send-opt {
+      background: var(--sec-bg); border: 1px solid var(--divider); border-radius: 8px;
+      padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .send-opt .ico { font-size: 15px; }
+    .send-opt span { font-size: 11px; font-weight: 600; color: var(--text-s); letter-spacing: 0.4px; }
+    .send-opt.on { border-color: var(--primary); background: var(--primary-10); }
+    .send-opt.on span { color: var(--primary); }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      background: var(--card); border: 1px solid var(--divider); border-radius: 5px;
+      padding: 10px 12px; display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; color: var(--text-t); letter-spacing: 0.4px;
+    }
+
+    /* ── BOTTOM BAR ── */
+    .bottom-bar { padding: 14px 16px 36px; background: var(--sheet-bg); flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+    .btn-primary {
+      width: 100%; padding: 14px; background: var(--primary); border: none; border-radius: 30px;
+      font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600;
+      color: #fff; cursor: pointer; letter-spacing: 0.5px; transition: opacity 0.15s;
+    }
+    .btn-primary:disabled { background: var(--divider); color: var(--text-d); cursor: not-allowed; }
+    .btn-ghost {
+      width: 100%; padding: 12px; background: none;
+      border: 1px solid var(--divider); border-radius: 30px;
+      font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500;
+      color: var(--text-s); cursor: pointer; letter-spacing: 0.4px;
+    }
+
+    /* ── TABS ROW ── */
+    .tabs-row { display: flex; gap: 8px; align-items: center; }
+    .tab-seg { flex: 1; background: var(--sec-bg); border-radius: 27px; padding: 3px; display: flex; gap: 2px; }
+    .tab-btn {
+      flex: 1; text-align: center; padding: 8px 12px; border-radius: 24px;
+      font-size: 12px; font-weight: 600; color: var(--text-t);
+      cursor: pointer; letter-spacing: 0.4px; transition: all 0.2s; user-select: none;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .filter-btn {
+      background: var(--sec-bg); border: 1px solid var(--divider); border-radius: 20px;
+      padding: 8px 14px; display: flex; align-items: center; gap: 5px;
+      font-size: 12px; font-weight: 600; color: var(--text-s); cursor: pointer; letter-spacing: 0.3px;
+      white-space: nowrap; user-select: none;
+    }
+    .filter-btn.on { border-color: var(--primary); color: var(--primary); background: var(--primary-10); }
+
+    /* ── FILTER CHIPS ── */
+    .filter-chips { display: flex; gap: 6px; overflow-x: auto; }
+    .filter-chips::-webkit-scrollbar { display: none; }
+    .f-chip {
+      padding: 5px 12px; border-radius: 20px; white-space: nowrap;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.3px; cursor: pointer;
+      border: 1px solid var(--divider); background: var(--sec-bg); color: var(--text-t);
+      transition: all 0.15s; user-select: none;
+    }
+    .f-chip.active { background: var(--primary-10); border-color: rgba(90,95,242,0.5); color: var(--primary); }
+
+    /* ── PROSPECT CARD ── */
+    .p-card { background: var(--card); border-radius: 12px; overflow: hidden; }
+    .p-card-top { display: flex; gap: 8px; padding: 12px 16px; align-items: stretch; }
+    .p-text { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .p-name { font-size: 14px; font-weight: 400; color: var(--text-p); letter-spacing: 0.5px; }
+    .p-meta { font-size: 12px; color: var(--text-t); letter-spacing: 0.4px; line-height: 1.5; }
+    .p-badges { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 3px; }
+    .badge { font-size: 10px; font-weight: 600; letter-spacing: 0.4px; }
+    .p-actions {
+      border-left: 1px solid var(--sec-bg); padding: 8px 8px 8px 14px;
+      display: flex; flex-direction: column; gap: 16px; justify-content: center; align-items: center;
+    }
+    .act-icon { font-size: 14px; cursor: pointer; user-select: none; }
+    .agent-attr {
+      padding: 7px 16px; background: var(--primary-10);
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; color: var(--primary); letter-spacing: 0.3px;
+    }
+    .attr-dot { width: 6px; height: 6px; border-radius: 3px; background: var(--primary); flex-shrink: 0; }
+    .metrics-div { height: 1px; background: var(--sec-bg); }
+    .metrics-row {
+      background: var(--card2); display: grid; grid-template-columns: repeat(4,1fr);
+    }
+    .m-cell {
+      padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      border-right: 1px solid var(--sec-bg);
+    }
+    .m-cell:last-child { border-right: none; }
+    .m-val { font-size: 12px; font-weight: 600; }
+    .m-lbl { font-size: 9px; color: var(--text-t); letter-spacing: 0.4px; }
+
+    /* ── FAB ── */
+    .fab {
+      position: absolute; bottom: 68px; right: 16px;
+      background: var(--primary); border-radius: 30px; padding: 10px 18px;
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: #fff; letter-spacing: 0.3px;
+      cursor: pointer; box-shadow: 0 4px 20px rgba(90,95,242,0.4); user-select: none;
+    }
+
+    /* ── TAB CONTENT ── */
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    /* ── PUSH OVERLAY ── */
+    .overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: flex-end; z-index: 100;
+    }
+    .overlay.show { display: flex; }
+    .bottom-sheet {
+      width: 100%; background: var(--sheet-bg); border-radius: 20px 20px 0 0;
+      padding: 10px 20px 42px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .sheet-handle { width: 36px; height: 4px; border-radius: 2px; background: var(--divider); margin: 2px auto 2px; }
+    .sheet-title { font-size: 18px; font-weight: 600; color: var(--text-p); letter-spacing: 0.5px; }
+    .summary-card {
+      background: var(--primary-10); border: 1px solid rgba(90,95,242,0.25);
+      border-radius: 12px; padding: 14px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .s-dot { width: 8px; height: 8px; border-radius: 4px; background: var(--primary); margin-top: 4px; flex-shrink: 0; }
+    .s-text { font-size: 13px; color: var(--text-p); letter-spacing: 0.4px; line-height: 1.55; }
+    .what-section { display: flex; flex-direction: column; gap: 8px; }
+    .what-title { font-size: 13px; font-weight: 600; color: var(--text-s); letter-spacing: 0.4px; }
+    .what-item { display: flex; gap: 8px; align-items: flex-start; }
+    .w-bull { color: var(--text-t); font-size: 9px; margin-top: 3px; }
+    .w-text { font-size: 12px; color: var(--text-s); letter-spacing: 0.3px; line-height: 1.5; flex: 1; }
+    .options-card { background: var(--sec-bg); border-radius: 12px; overflow: hidden; }
+    .radio-row {
+      display: flex; gap: 12px; align-items: center;
+      padding: 13px 16px; cursor: pointer; user-select: none;
+    }
+    .radio-row + .radio-row { border-top: 1px solid var(--divider); }
+    .radio-circle {
+      width: 20px; height: 20px; border-radius: 10px; border: 2px solid var(--divider);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s;
+    }
+    .radio-circle.on { border-color: var(--primary); background: var(--primary); }
+    .radio-circle.on::after { content: ''; width: 6px; height: 6px; border-radius: 3px; background: #fff; }
+    .radio-label { font-size: 13px; font-weight: 600; color: var(--text-p); letter-spacing: 0.4px; }
+    .radio-desc { font-size: 11px; color: var(--text-t); letter-spacing: 0.3px; margin-top: 2px; }
+    .radio-row.on .radio-label { color: var(--primary); }
+    .sheet-btns { display: flex; gap: 10px; }
+    .btn-cancel {
+      flex: 1; padding: 13px; background: var(--sec-bg); border: 1px solid var(--divider);
+      border-radius: 30px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600;
+      color: var(--text-s); cursor: pointer;
+    }
+    .btn-confirm {
+      flex: 1; padding: 13px; background: var(--primary); border: none; border-radius: 30px;
+      font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer;
+    }
+
+    /* ── AGENT DETAIL ── */
+    .agent-hdr-card { background: var(--card); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .agent-row { display: flex; align-items: center; gap: 12px; }
+    .big-av {
+      width: 48px; height: 48px; border-radius: 24px;
+      background: var(--primary-20); border: 2px solid rgba(90,95,242,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; color: var(--primary); flex-shrink: 0;
+    }
+    .agent-det-name { font-size: 15px; font-weight: 600; color: var(--text-p); letter-spacing: 0.4px; }
+    .agent-det-sub { font-size: 12px; color: var(--text-t); letter-spacing: 0.3px; margin-top: 3px; }
+    .status-pill {
+      padding: 5px 10px; border-radius: 20px; background: var(--green-10);
+      border: 1px solid rgba(12,159,110,0.4); font-size: 11px; font-weight: 600; color: var(--green);
+      display: flex; align-items: center; gap: 5px; margin-left: auto; flex-shrink: 0;
+    }
+    .s-pill-dot { width: 6px; height: 6px; border-radius: 3px; background: var(--green); }
+    .sec-hdr { display: flex; justify-content: space-between; align-items: center; }
+    .sec-title { font-size: 13px; font-weight: 600; color: var(--text-s); letter-spacing: 0.5px; }
+    .sec-act { font-size: 12px; font-weight: 600; color: var(--primary); cursor: pointer; }
+    .rule-card { background: var(--card); border-radius: 12px; overflow: hidden; }
+    .rule-top { display: flex; padding: 12px 16px; gap: 8px; align-items: stretch; }
+    .rule-text { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .rule-name { font-size: 14px; font-weight: 600; color: var(--text-p); letter-spacing: 0.5px; margin-bottom: 2px; }
+    .rule-meta { font-size: 12px; color: var(--text-t); letter-spacing: 0.3px; line-height: 1.6; }
+    .rule-meta span { color: var(--text-s); }
+
+    /* ── EMPTY STATE ── */
+    .empty-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 32px; }
+    .mel-wrap { width: 120px; height: 120px; border-radius: 18px; background: rgba(18,18,18,0.95); display: flex; align-items: center; justify-content: center; }
+    .mel-circle {
+      width: 90px; height: 90px; border-radius: 45px;
+      background: #232338; border: 2px solid rgba(182,184,255,0.65);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mel-inf { display: flex; align-items: center; }
+    .mel-loop {
+      width: 28px; height: 28px; border-radius: 14px; border: 3px solid transparent; margin: 0 -8px;
+    }
+    .mel-loop:first-child { border-color: #D4722A; }
+    .mel-loop:last-child { border-color: #7B6CF2; }
+    .empty-text { text-align: center; display: flex; flex-direction: column; gap: 10px; }
+    .empty-h { font-size: 20px; font-weight: 600; color: var(--text-p); letter-spacing: 0.5px; }
+    .empty-sub { font-size: 12px; color: var(--text-t); line-height: 1.65; letter-spacing: 0.4px; }
+    .btn-cta {
+      padding: 12px 24px; background: var(--primary); border: none; border-radius: 30px;
+      font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 500; color: #fff;
+      cursor: pointer; letter-spacing: 0.3px; box-shadow: 0 4px 20px rgba(90,95,242,0.35);
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: #2A2A2A; border: 1px solid #444; border-radius: 20px;
+      padding: 9px 18px; font-size: 12px; font-weight: 600; color: var(--text-p);
+      letter-spacing: 0.4px; white-space: nowrap; opacity: 0;
+      transition: opacity 0.3s; pointer-events: none; z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ── NAV DOTS (screen indicator) ── */
+    .nav-dots {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 6px; align-items: center;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 3px; background: #333; transition: all 0.2s; }
+    .dot.active { width: 18px; background: var(--primary); }
+  </style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+
+  <!-- ════ S1: EMPTY STATE ════ -->
+  <div class="screen active" id="s-empty">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="icons"><i>▪▪▪</i><i>WiFi</i><i>🔋</i></div>
+    </div>
+    <div class="nav-header">
+      <div class="nav-back">‹</div>
+      <span class="nav-title">MEL Prospecting</span>
+    </div>
+    <div class="empty-wrap">
+      <div class="mel-wrap">
+        <div class="mel-circle">
+          <div class="mel-inf">
+            <div class="mel-loop"></div>
+            <div class="mel-loop"></div>
+          </div>
+        </div>
+      </div>
+      <div class="empty-text">
+        <div class="empty-h">Welcome to MEL Prospecting</div>
+        <div class="empty-sub">As a team leader, set up prospecting rules for yourself or any agent on your team. Start by adding your first prospect to unlock targeted milestones, reminders, and AI‑powered messages.</div>
+      </div>
+      <button class="btn-cta" onclick="goTo('s-add')">+ Add New Prospect</button>
+    </div>
+  </div>
+
+  <!-- ════ S2: ADD PROSPECT ════ -->
+  <div class="screen" id="s-add">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="icons"><i>▪▪▪</i></div>
+    </div>
+    <div class="nav-header">
+      <div class="nav-back" onclick="goTo('s-empty')">‹</div>
+      <span class="nav-title">Add Prospect</span>
+    </div>
+    <div class="scroll">
+
+      <!-- ASSIGN TO -->
+      <div class="card accent">
+        <div class="label"><span>Assign to</span><span class="req">*</span></div>
+        <div class="seg">
+          <div class="seg-btn active" id="seg-me" onclick="setAssign('me')">Only Me</div>
+          <div class="seg-btn" id="seg-all" onclick="setAssign('all')">All Agents</div>
+          <div class="seg-btn" id="seg-sel" onclick="setAssign('sel')">Select Agents</div>
+        </div>
+
+        <!-- Only Me -->
+        <div class="assign-state show" id="st-me">
+          <div class="me-card">
+            <div class="me-av">TL</div>
+            <div class="me-info">
+              <div class="me-name">You (Team Leader)</div>
+              <div class="me-role">Only your clients will be prospected</div>
+            </div>
+            <div class="me-badge">Only Me</div>
+          </div>
+        </div>
+
+        <!-- All Agents -->
+        <div class="assign-state" id="st-all">
+          <div class="all-summary">
+            <div class="facepile-row">
+              <div class="facepile">
+                <div class="fp-av">SJ</div>
+                <div class="fp-av">MC</div>
+                <div class="fp-av">PK</div>
+                <div class="fp-av">JR</div>
+                <div class="fp-av more">+4</div>
+              </div>
+              <div>
+                <div class="facepile-label">All 8 agents on your team</div>
+                <div class="facepile-sub">This rule will apply to everyone</div>
+              </div>
+            </div>
+          </div>
+          <div class="hint purple" style="padding: 0 2px;">New agents added to your team will be included automatically.</div>
+        </div>
+
+        <!-- Select Agents — collapsed trigger only -->
+        <div class="assign-state" id="st-sel">
+          <div class="agent-trigger" id="agent-trigger" onclick="openAgentPicker()">
+            <div class="trigger-pills" id="trigger-pills">
+              <span class="trigger-placeholder" id="trigger-placeholder">Select agents…</span>
+            </div>
+            <span class="trigger-chev">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENT TYPE -->
+      <div class="card">
+        <div class="seg" id="client-seg">
+          <div class="seg-btn" onclick="toggleClientSeg(this)">Individual</div>
+          <div class="seg-btn active" onclick="toggleClientSeg(this)">Group</div>
+        </div>
+        <div class="label"><span>Select type of client</span><span class="req">*</span></div>
+        <div class="dropdown"><span>All buyers</span><span class="chev">›</span></div>
+      </div>
+
+      <!-- FROM STATUS -->
+      <div class="card">
+        <div class="label"><span>From status</span><span class="req">*</span></div>
+        <div class="dropdown"><span>Select status</span><span class="chev">+</span></div>
+      </div>
+
+      <!-- MILESTONES -->
+      <div class="card">
+        <div class="label"><span>Set milestones</span><span class="req">*</span></div>
+        <div class="chips">
+          <div class="chip"><span class="plus">+</span> Create a search board</div>
+          <div class="chip"><span class="plus">+</span> Schedule property showing</div>
+          <div class="chip"><span class="plus">+</span> Schedule client meetings</div>
+        </div>
+      </div>
+
+      <!-- REMINDER -->
+      <div class="card">
+        <div class="label-row">
+          <div class="label"><span>Set reminder</span><span class="req">*</span></div>
+          <span class="label-action">+ Add reminder</span>
+        </div>
+        <div class="chips">
+          <div class="chip"><span class="plus">+</span> Wish Anniversary</div>
+          <div class="chip"><span class="plus">+</span> Birthday</div>
+        </div>
+      </div>
+
+      <!-- SEND METHOD -->
+      <div class="card">
+        <div class="label"><span>How do you want to send the reminder</span><span class="req">*</span></div>
+        <div class="send-grid">
+          <div class="send-opt on" onclick="this.classList.toggle('on')"><div class="ico">✉️</div><span>Email</span></div>
+          <div class="send-opt" onclick="this.classList.toggle('on')"><div class="ico">💬</div><span>Text</span></div>
+          <div class="send-opt" onclick="this.classList.toggle('on')"><div class="ico">📞</div><span>Voice</span></div>
+          <div class="send-opt" onclick="this.classList.toggle('on')"><div class="ico">🔔</div><span>In app</span></div>
+        </div>
+      </div>
+
+      <!-- TAGS -->
+      <div class="card">
+        <div class="label-row">
+          <div class="label"><span>Tags</span><span class="req">*</span></div>
+          <span class="label-action">+ Add new tag</span>
+        </div>
+        <div class="search-bar">⌕&nbsp;&nbsp;Search tags</div>
+        <div class="chips">
+          <div class="chip"><span class="plus">+</span> Buyers</div>
+          <div class="chip"><span class="plus">+</span> Clients</div>
+          <div class="chip"><span class="plus">+</span> Sellers</div>
+        </div>
+      </div>
+
+      <!-- SOURCE -->
+      <div class="card">
+        <div class="label"><span>Source</span><span class="req">*</span></div>
+        <div class="dropdown"><span>Select source</span><span class="chev">›</span></div>
+      </div>
+
+    </div>
+    <div class="bottom-bar">
+      <button class="btn-primary" id="save-btn" onclick="handleSave()">Save Prospect</button>
+    </div>
+
+    <!-- ── AGENT PICKER BOTTOM SHEET ── -->
+    <div class="agent-picker-overlay" id="agent-picker-overlay" onclick="handlePickerOverlayClick(event)">
+      <div class="agent-picker-sheet">
+        <div class="picker-header">
+          <div class="picker-handle"></div>
+          <div class="picker-title-row">
+            <span class="picker-title">Select Agents</span>
+            <span class="picker-done" onclick="closeAgentPicker()">Done</span>
+          </div>
+          <div class="picker-search">
+            <span class="search-icon">⌕</span>
+            <input type="text" placeholder="Search agents…" oninput="filterPickerAgents(this.value)" id="picker-input">
+          </div>
+        </div>
+        <div class="picker-sel-summary none" id="picker-count">No agents selected</div>
+        <div class="picker-list" id="picker-list">
+          <div class="agent-item" onclick="toggleAgent(this)" data-name="Sarah Johnson" data-initials="SJ">
+            <div class="agent-avatar">SJ</div>
+            <div class="agent-info">
+              <div class="agent-name">Sarah Johnson</div>
+              <div class="agent-sub">3 rules · Active</div>
+            </div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="agent-item" onclick="toggleAgent(this)" data-name="Mike Chen" data-initials="MC">
+            <div class="agent-avatar">MC</div>
+            <div class="agent-info">
+              <div class="agent-name">Mike Chen</div>
+              <div class="agent-sub">Not set up · Invited</div>
+            </div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="agent-item" onclick="toggleAgent(this)" data-name="Priya Kapoor" data-initials="PK">
+            <div class="agent-avatar">PK</div>
+            <div class="agent-info">
+              <div class="agent-name">Priya Kapoor</div>
+              <div class="agent-sub">5 rules · Active</div>
+            </div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="agent-item" onclick="toggleAgent(this)" data-name="James Rivera" data-initials="JR">
+            <div class="agent-avatar">JR</div>
+            <div class="agent-info">
+              <div class="agent-name">James Rivera</div>
+              <div class="agent-sub">1 rule · Active</div>
+            </div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="agent-item" onclick="toggleAgent(this)" data-name="Nina Okafor" data-initials="NO">
+            <div class="agent-avatar">NO</div>
+            <div class="agent-info">
+              <div class="agent-name">Nina Okafor</div>
+              <div class="agent-sub">Not set up · New</div>
+            </div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="agent-item" onclick="toggleAgent(this)" data-name="Tom Bradley" data-initials="TB">
+            <div class="agent-avatar">TB</div>
+            <div class="agent-info">
+              <div class="agent-name">Tom Bradley</div>
+              <div class="agent-sub">2 rules · Active</div>
+            </div>
+            <div class="check-circle"></div>
+          </div>
+          <div class="agent-item" onclick="toggleAgent(this)" data-name="Lena Park" data-initials="LP">
+            <div class="agent-avatar">LP</div>
+            <div class="agent-info">
+              <div class="agent-name">Lena Park</div>
+              <div class="agent-sub">4 rules · Active</div>
+            </div>
+            <div class="check-circle"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ S3: LIST VIEW ════ -->
+  <div class="screen" id="s-list">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="icons"><i>▪▪▪</i></div>
+    </div>
+    <div class="nav-header">
+      <div class="nav-back" onclick="goTo('s-empty')">‹</div>
+      <span class="nav-title">MEL Prospecting</span>
+    </div>
+    <div class="scroll">
+
+      <div class="search-bar">⌕&nbsp;&nbsp;Search prospects</div>
+
+      <div class="tabs-row">
+        <div class="tab-seg">
+          <div class="tab-btn active" id="tb-my" onclick="setTab('my')">My Rules</div>
+          <div class="tab-btn" id="tb-team" onclick="setTab('team')">Team Rules</div>
+        </div>
+        <div class="filter-btn" id="filter-btn" style="visibility:hidden;" onclick="toggleFilter(this)">⊟ Filter</div>
+      </div>
+
+      <div class="filter-chips" id="filter-chips" style="display:none;">
+        <div class="f-chip active" onclick="setFChip(this)">All</div>
+        <div class="f-chip" onclick="setFChip(this)">Sarah J.</div>
+        <div class="f-chip" onclick="setFChip(this)">Mike C.</div>
+        <div class="f-chip" onclick="setFChip(this)">Priya K.</div>
+        <div class="f-chip" onclick="setFChip(this)">James R.</div>
+        <div class="f-chip" onclick="setFChip(this)">Nina O.</div>
+      </div>
+
+      <!-- MY RULES -->
+      <div class="tab-pane active" id="pane-my">
+        <div class="p-card">
+          <div class="p-card-top">
+            <div class="p-text">
+              <div class="p-name">All Buyers</div>
+              <div class="p-meta">Created on 06/16/2025</div>
+              <div class="p-meta">Tags: Hot leads, All buyers · Source: elf</div>
+              <div class="p-badges">
+                <span class="badge" style="color:var(--green)">New client,&nbsp;</span>
+                <span class="badge" style="color:var(--yellow)">Pending Signature</span>
+              </div>
+            </div>
+            <div class="p-actions">
+              <div class="act-icon">🗑</div>
+              <div class="act-icon" style="color:var(--primary)">⚙</div>
+            </div>
+          </div>
+          <div class="metrics-div"></div>
+          <div class="metrics-row">
+            <div class="m-cell"><span class="m-val" style="color:var(--indigo)">247</span><span class="m-lbl">Matched</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--blue)">124</span><span class="m-lbl">Sent</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--lime)">38%</span><span class="m-lbl">Opens</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--orange)">12</span><span class="m-lbl">Replies</span></div>
+          </div>
+        </div>
+        <div class="p-card">
+          <div class="p-card-top">
+            <div class="p-text">
+              <div class="p-name">All Sellers</div>
+              <div class="p-meta">Created on 06/16/2025</div>
+              <div class="p-meta">Tags: Hot leads, All sellers · Source: Radius</div>
+              <div class="p-badges">
+                <span class="badge" style="color:var(--green)">New client,&nbsp;</span>
+                <span class="badge" style="color:var(--primary)">Contract Submitted</span>
+              </div>
+            </div>
+            <div class="p-actions">
+              <div class="act-icon">🗑</div>
+              <div class="act-icon" style="color:var(--primary)">⚙</div>
+            </div>
+          </div>
+          <div class="metrics-div"></div>
+          <div class="metrics-row">
+            <div class="m-cell"><span class="m-val" style="color:var(--indigo)">183</span><span class="m-lbl">Matched</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--blue)">91</span><span class="m-lbl">Sent</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--lime)">44%</span><span class="m-lbl">Opens</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--orange)">8</span><span class="m-lbl">Replies</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEAM RULES -->
+      <div class="tab-pane" id="pane-team">
+        <div class="p-card" style="cursor:pointer;" onclick="goTo('s-agent')">
+          <div class="p-card-top">
+            <div class="p-text">
+              <div class="p-name">All Buyers</div>
+              <div class="p-meta">Created on 06/16/2025</div>
+              <div class="p-meta">Tags: Hot leads, All buyers · Source: elf</div>
+              <div class="p-badges">
+                <span class="badge" style="color:var(--green)">New client,&nbsp;</span>
+                <span class="badge" style="color:var(--yellow)">Pending Signature</span>
+              </div>
+            </div>
+            <div class="p-actions">
+              <div class="act-icon">🗑</div>
+              <div class="act-icon" style="color:var(--primary)">⚙</div>
+            </div>
+          </div>
+          <div class="agent-attr"><div class="attr-dot"></div>Applied to: All Agents (8)</div>
+          <div class="metrics-div"></div>
+          <div class="metrics-row">
+            <div class="m-cell"><span class="m-val" style="color:var(--indigo)">247</span><span class="m-lbl">Matched</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--blue)">124</span><span class="m-lbl">Sent</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--lime)">38%</span><span class="m-lbl">Opens</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--orange)">12</span><span class="m-lbl">Replies</span></div>
+          </div>
+        </div>
+        <div class="p-card">
+          <div class="p-card-top">
+            <div class="p-text">
+              <div class="p-name">All Sellers</div>
+              <div class="p-meta">Created on 06/16/2025</div>
+              <div class="p-meta">Tags: Hot leads, All sellers · Source: Radius</div>
+              <div class="p-badges">
+                <span class="badge" style="color:var(--green)">New client,&nbsp;</span>
+                <span class="badge" style="color:var(--primary)">Contract Submitted</span>
+              </div>
+            </div>
+            <div class="p-actions">
+              <div class="act-icon">🗑</div>
+              <div class="act-icon" style="color:var(--primary)">⚙</div>
+            </div>
+          </div>
+          <div class="agent-attr"><div class="attr-dot"></div>Applied to: Sarah Johnson</div>
+          <div class="metrics-div"></div>
+          <div class="metrics-row">
+            <div class="m-cell"><span class="m-val" style="color:var(--indigo)">183</span><span class="m-lbl">Matched</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--blue)">91</span><span class="m-lbl">Sent</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--lime)">44%</span><span class="m-lbl">Opens</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--orange)">8</span><span class="m-lbl">Replies</span></div>
+          </div>
+        </div>
+        <div class="p-card">
+          <div class="p-card-top">
+            <div class="p-text">
+              <div class="p-name">New Buyers — Downtown</div>
+              <div class="p-meta">Created on 06/20/2025</div>
+              <div class="p-meta">Tags: Buyers, Premium · Source: Referral</div>
+              <div class="p-badges">
+                <span class="badge" style="color:var(--teal)">Submitted To Listing Agent,&nbsp;</span>
+                <span class="badge" style="color:var(--primary)">Contract Submitted</span>
+              </div>
+            </div>
+            <div class="p-actions">
+              <div class="act-icon">🗑</div>
+              <div class="act-icon" style="color:var(--primary)">⚙</div>
+            </div>
+          </div>
+          <div class="agent-attr"><div class="attr-dot"></div>Applied to: Priya Kapoor, James Rivera</div>
+          <div class="metrics-div"></div>
+          <div class="metrics-row">
+            <div class="m-cell"><span class="m-val" style="color:var(--indigo)">312</span><span class="m-lbl">Matched</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--blue)">156</span><span class="m-lbl">Sent</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--lime)">29%</span><span class="m-lbl">Opens</span></div>
+            <div class="m-cell"><span class="m-val" style="color:var(--orange)">5</span><span class="m-lbl">Replies</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="fab" onclick="goTo('s-add')">+ Add New Prospect</div>
+
+    <!-- Push overlay on list screen -->
+    <div class="overlay" id="push-overlay">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">Apply to Agents</div>
+        <div class="summary-card">
+          <div class="s-dot"></div>
+          <div class="s-text" id="sheet-msg">This rule will be applied to all 8 agents on your team.</div>
+        </div>
+        <div class="what-section">
+          <div class="what-title">What happens:</div>
+          <div class="what-item"><span class="w-bull">●</span><span class="w-text">Agents without prospecting → fully set up automatically</span></div>
+          <div class="what-item"><span class="w-bull">●</span><span class="w-text">Agents with existing settings → choose below</span></div>
+        </div>
+        <div class="options-card">
+          <div class="radio-row" id="opt-merge" onclick="setMerge('merge')">
+            <div class="radio-circle" id="rc-merge"></div>
+            <div><div class="radio-label">Merge</div><div class="radio-desc">Keep agent customizations, add new rules</div></div>
+          </div>
+          <div class="radio-row on" id="opt-override" onclick="setMerge('override')">
+            <div class="radio-circle on" id="rc-override"></div>
+            <div><div class="radio-label">Override</div><div class="radio-desc">Replace all existing agent settings</div></div>
+          </div>
+        </div>
+        <div class="sheet-btns">
+          <button class="btn-cancel" onclick="closeSheet()">Cancel</button>
+          <button class="btn-confirm" onclick="confirmPush()">Confirm Push</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ S4: AGENT DETAIL ════ -->
+  <div class="screen" id="s-agent">
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="icons"><i>▪▪▪</i></div>
+    </div>
+    <div class="nav-header">
+      <div class="nav-back" onclick="goTo('s-list')">‹</div>
+      <span class="nav-title">Sarah Johnson</span>
+    </div>
+    <div class="scroll">
+
+      <div class="agent-hdr-card">
+        <div class="agent-row">
+          <div class="big-av">SJ</div>
+          <div style="flex:1;">
+            <div class="agent-det-name">Sarah Johnson</div>
+            <div class="agent-det-sub">3 prospect rules · Active since Jan 2025</div>
+          </div>
+          <div class="status-pill"><div class="s-pill-dot"></div>Active</div>
+        </div>
+        <div class="metrics-row" style="border-radius:8px;overflow:hidden;background:var(--card2);">
+          <div class="m-cell" style="padding:12px 4px;background:var(--card2);"><span class="m-val" style="color:var(--indigo)">247</span><span class="m-lbl">Matched</span></div>
+          <div class="m-cell" style="padding:12px 4px;background:var(--card2);"><span class="m-val" style="color:var(--blue)">124</span><span class="m-lbl">Sent</span></div>
+          <div class="m-cell" style="padding:12px 4px;background:var(--card2);"><span class="m-val" style="color:var(--lime)">38%</span><span class="m-lbl">Opens</span></div>
+          <div class="m-cell" style="padding:12px 4px;background:var(--card2);"><span class="m-val" style="color:var(--orange)">12</span><span class="m-lbl">Replies</span></div>
+        </div>
+      </div>
+
+      <div class="sec-hdr">
+        <span class="sec-title">Prospecting Rules</span>
+        <span class="sec-act">Edit All</span>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-top">
+          <div class="rule-text">
+            <div class="rule-name">All Buyers</div>
+            <div class="rule-meta">Type: <span>Group — All buyers</span></div>
+            <div class="rule-meta">Status: <span>New client, Pending Signature</span></div>
+            <div class="rule-meta">Milestones: <span>3 set</span></div>
+            <div class="rule-meta">Reminders: <span>Birthday, Anniversary</span></div>
+            <div class="rule-meta">Channel: <span>Email, In-app</span></div>
+            <div class="rule-meta">Tags: <span>Buyers, Hot leads</span></div>
+          </div>
+          <div class="p-actions">
+            <div class="act-icon">🗑</div>
+            <div class="act-icon" style="color:var(--primary)">✎</div>
+          </div>
+        </div>
+        <div class="metrics-div"></div>
+        <div class="metrics-row">
+          <div class="m-cell"><span class="m-val" style="color:var(--indigo)">147</span><span class="m-lbl">Matched</span></div>
+          <div class="m-cell"><span class="m-val" style="color:var(--blue)">72</span><span class="m-lbl">Sent</span></div>
+          <div class="m-cell"><span class="m-val" style="color:var(--lime)">41%</span><span class="m-lbl">Opens</span></div>
+          <div class="m-cell"><span class="m-val" style="color:var(--orange)">9</span><span class="m-lbl">Replies</span></div>
+        </div>
+      </div>
+
+      <div class="rule-card">
+        <div class="rule-top">
+          <div class="rule-text">
+            <div class="rule-name">All Sellers</div>
+            <div class="rule-meta">Type: <span>Group — All sellers</span></div>
+            <div class="rule-meta">Status: <span>Contract Submitted</span></div>
+            <div class="rule-meta">Milestones: <span>2 set</span></div>
+            <div class="rule-meta">Channel: <span>Text, In-app</span></div>
+            <div class="rule-meta">Tags: <span>Sellers</span></div>
+          </div>
+          <div class="p-actions">
+            <div class="act-icon">🗑</div>
+            <div class="act-icon" style="color:var(--primary)">✎</div>
+          </div>
+        </div>
+        <div class="metrics-div"></div>
+        <div class="metrics-row">
+          <div class="m-cell"><span class="m-val" style="color:var(--indigo)">100</span><span class="m-lbl">Matched</span></div>
+          <div class="m-cell"><span class="m-val" style="color:var(--blue)">52</span><span class="m-lbl">Sent</span></div>
+          <div class="m-cell"><span class="m-val" style="color:var(--lime)">35%</span><span class="m-lbl">Opens</span></div>
+          <div class="m-cell"><span class="m-val" style="color:var(--orange)">3</span><span class="m-lbl">Replies</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="bottom-bar">
+      <button class="btn-primary" onclick="goTo('s-add')">+ Add Rule for Sarah</button>
+      <button class="btn-ghost" onclick="goTo('s-list'); setTimeout(showSheet,100)">Push Team Template to Sarah</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ── NAVIGATION ──────────────────────────────────────────────
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── ASSIGN TO ───────────────────────────────────────────────
+let assignMode = 'me';
+let selectedAgents = new Map(); // name → initials
+
+function setAssign(mode) {
+  assignMode = mode;
+  ['me','all','sel'].forEach(m => {
+    document.getElementById('seg-' + m).classList.toggle('active', m === mode);
+    document.getElementById('st-' + m).classList.toggle('show', m === mode);
+  });
+  updateSaveBtn();
+}
+
+// ── AGENT PICKER ─────────────────────────────────────────────
+function openAgentPicker() {
+  document.getElementById('agent-picker-overlay').classList.add('show');
+  document.getElementById('picker-input').focus();
+  syncPickerState();
+}
+
+function closeAgentPicker() {
+  document.getElementById('agent-picker-overlay').classList.remove('show');
+  document.getElementById('picker-input').value = '';
+  filterPickerAgents('');
+  renderTrigger();
+  updateSaveBtn();
+}
+
+function handlePickerOverlayClick(e) {
+  if (e.target === document.getElementById('agent-picker-overlay')) closeAgentPicker();
+}
+
+function syncPickerState() {
+  // sync check state from selectedAgents map into the picker list DOM
+  document.querySelectorAll('#picker-list .agent-item').forEach(item => {
+    item.classList.toggle('selected', selectedAgents.has(item.dataset.name));
+  });
+  updatePickerCount();
+}
+
+function toggleAgent(el) {
+  el.classList.toggle('selected');
+  const name = el.dataset.name;
+  const initials = el.dataset.initials;
+  if (el.classList.contains('selected')) {
+    selectedAgents.set(name, initials);
+  } else {
+    selectedAgents.delete(name);
+  }
+  updatePickerCount();
+}
+
+function updatePickerCount() {
+  const n = selectedAgents.size;
+  const el = document.getElementById('picker-count');
+  if (n === 0) {
+    el.textContent = 'No agents selected';
+    el.className = 'picker-sel-summary none';
+  } else {
+    el.textContent = `${n} agent${n > 1 ? 's' : ''} selected`;
+    el.className = 'picker-sel-summary has';
+  }
+}
+
+function renderTrigger() {
+  const pillsWrap = document.getElementById('trigger-pills');
+  const placeholder = document.getElementById('trigger-placeholder');
+  const trigger = document.getElementById('agent-trigger');
+  pillsWrap.innerHTML = '';
+
+  if (selectedAgents.size === 0) {
+    const ph = document.createElement('span');
+    ph.className = 'trigger-placeholder';
+    ph.textContent = 'Select agents…';
+    pillsWrap.appendChild(ph);
+    trigger.classList.remove('has-selection');
+  } else {
+    trigger.classList.add('has-selection');
+    let count = 0;
+    selectedAgents.forEach((initials, name) => {
+      if (count < 3) {
+        const pill = document.createElement('div');
+        pill.className = 'trigger-pill';
+        pill.innerHTML = `<div class="tp-av">${initials}</div>${name.split(' ')[0]}`;
+        pillsWrap.appendChild(pill);
+      }
+      count++;
+    });
+    if (selectedAgents.size > 3) {
+      const more = document.createElement('span');
+      more.className = 'trigger-more';
+      more.textContent = `+${selectedAgents.size - 3} more`;
+      pillsWrap.appendChild(more);
+    }
+  }
+}
+
+function filterPickerAgents(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('#picker-list .agent-item').forEach(item => {
+    item.style.display = item.dataset.name.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+function updateSaveBtn() {
+  const btn = document.getElementById('save-btn');
+  if (assignMode === 'me') {
+    btn.textContent = 'Save Prospect'; btn.disabled = false;
+  } else if (assignMode === 'all') {
+    btn.textContent = 'Save & Apply to All 8 Agents'; btn.disabled = false;
+  } else {
+    const n = selectedAgents.size;
+    btn.textContent = n === 0 ? 'Select agents to continue' : `Save & Apply to ${n} Agent${n > 1 ? 's' : ''}`;
+    btn.disabled = n === 0;
+  }
+}
+
+function handleSave() {
+  if (assignMode === 'me') {
+    goTo('s-list'); setTab('my'); showToast('✓ Prospect rule saved!');
+  } else {
+    const msg = assignMode === 'all'
+      ? 'This rule will be applied to all 8 agents on your team.'
+      : `This rule will be applied to ${selectedAgents.size} selected agent${selectedAgents.size > 1 ? 's' : ''}: ${[...selectedAgents].join(', ')}.`;
+    document.getElementById('sheet-msg').textContent = msg;
+    goTo('s-list'); setTab('team');
+    setTimeout(showSheet, 80);
+  }
+}
+
+// ── CLIENT TYPE SEG ──────────────────────────────────────────
+function toggleClientSeg(el) {
+  el.closest('.seg').querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── TABS ────────────────────────────────────────────────────
+function setTab(tab) {
+  ['my','team'].forEach(t => {
+    document.getElementById('tb-' + t).classList.toggle('active', t === tab);
+    document.getElementById('pane-' + t).classList.toggle('active', t === tab);
+  });
+  const fb = document.getElementById('filter-btn');
+  fb.style.visibility = tab === 'team' ? 'visible' : 'hidden';
+  if (tab !== 'team') document.getElementById('filter-chips').style.display = 'none';
+}
+
+let filterOpen = false;
+function toggleFilter(el) {
+  filterOpen = !filterOpen;
+  document.getElementById('filter-chips').style.display = filterOpen ? 'flex' : 'none';
+  el.classList.toggle('on', filterOpen);
+}
+
+function setFChip(el) {
+  document.querySelectorAll('.filter-chips .f-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── PUSH SHEET ───────────────────────────────────────────────
+function showSheet() { document.getElementById('push-overlay').classList.add('show'); }
+function closeSheet() { document.getElementById('push-overlay').classList.remove('show'); }
+
+function setMerge(mode) {
+  const isMerge = mode === 'merge';
+  document.getElementById('opt-merge').classList.toggle('on', isMerge);
+  document.getElementById('opt-override').classList.toggle('on', !isMerge);
+  document.getElementById('rc-merge').classList.toggle('on', isMerge);
+  document.getElementById('rc-override').classList.toggle('on', !isMerge);
+}
+
+function confirmPush() {
+  closeSheet();
+  showToast('✓ Template pushed to agents!');
+}
+
+// ── TOAST ────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
